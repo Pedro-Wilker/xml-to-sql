@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor XML para SQL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .upload-section {
+            border: 3px dashed #667eea;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-section:hover {
+            background: #f8f9ff;
+            border-color: #764ba2;
+        }
+
+        .upload-section.dragover {
+            background: #e8ebff;
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .options {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .option-group {
+            margin-bottom: 15px;
+        }
+
+        .option-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .option-group input[type="text"],
+        .option-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .option-group input[type="text"]:focus,
+        .option-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .output-section {
+            margin-top: 30px;
+        }
+
+        .output-box {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .file-info {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .file-info strong {
+            color: #2e7d32;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #c62828;
+            margin-top: 15px;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #4caf50;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            .upload-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 Conversor XML para SQL</h1>
+            <p>Converta seus arquivos XML do Contabilis em comandos SQL INSERT</p>
+        </div>
+
+        <div class="content">
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-icon">📤</div>
+                <h3>Clique ou arraste seu arquivo XML aqui</h3>
+                <p style="margin-top: 10px; color: #666;">Suporta múltiplos registros no mesmo arquivo</p>
+                <input type="file" id="fileInput" class="file-input" accept=".xml" multiple>
+                <button class="btn" onclick="document.getElementById('fileInput').click()">
+                    Selecionar Arquivo(s)
+                </button>
+            </div>
+
+            <div class="options">
+                <h3 style="margin-bottom: 15px;">⚙️ Opções de Conversão</h3>
+                
+                <div class="option-group">
+                    <label>Tipo de SQL:</label>
+                    <select id="sqlType">
+                        <option value="insert">INSERT</option>
+                        <option value="update">UPDATE (em desenvolvimento)</option>
+                        <option value="merge">MERGE (em desenvolvimento)</option>
+                    </select>
+                </div>
+
+                <div class="option-group">
+                    <label>Prefixo do Schema (opcional):</label>
+                    <input type="text" id="schemaPrefix" placeholder="Ex: dbo., public." value="">
+                </div>
+
+                <div class="option-group checkbox-group">
+                    <input type="checkbox" id="includeNull" checked>
+                    <label for="includeNull">Incluir campos NULL nos INSERTs</label>
+                </div>
+
+                <div class="option-group checkbox-group">
+                    <input type="checkbox" id="formatDates" checked>
+                    <label for="formatDates">Formatar datas automaticamente</label>
+                </div>
+
+                <div class="option-group checkbox-group">
+                    <input type="checkbox" id="addComments" checked>
+                    <label for="addComments">Adicionar comentários no SQL</label>
+                </div>
+            </div>
+
+            <div id="fileInfo" style="display: none;"></div>
+            
+            <div style="text-align: center; margin: 20px 0;">
+                <button class="btn" id="convertBtn" onclick="convertToSQL()" disabled>
+                    🔄 Converter para SQL
+                </button>
+                <button class="btn btn-secondary" id="downloadBtn" onclick="downloadSQL()" disabled>
+                    💾 Baixar SQL
+                </button>
+                <button class="btn btn-secondary" onclick="clearAll()">
+                    🗑️ Limpar Tudo
+                </button>
+            </div>
+
+            <div id="statsSection" style="display: none;"></div>
+            <div id="messageSection"></div>
+            
+            <div class="output-section" id="outputSection" style="display: none;">
+                <h3>📝 SQL Gerado:</h3>
+                <div class="output-box" id="outputBox"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let xmlFiles = [];
+        let generatedSQL = '';
+
+        // Configurar drag and drop
+        const uploadSection = document.getElementById('uploadSection');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+
+        uploadSection.addEventListener('dragleave', () => {
+            uploadSection.classList.remove('dragover');
+        });
+
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            fileInput.files = e.dataTransfer.files;
+            handleFileSelect();
+        });
+
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function handleFileSelect() {
+            const files = fileInput.files;
+            if (files.length === 0) return;
+
+            xmlFiles = Array.from(files);
+            
+            const fileInfo = document.getElementById('fileInfo');
+            fileInfo.style.display = 'block';
+            fileInfo.className = 'file-info';
+            fileInfo.innerHTML = `
+                <strong>✅ ${xmlFiles.length} arquivo(s) selecionado(s):</strong><br>
+                ${xmlFiles.map(f => `• ${f.name} (${(f.size / 1024).toFixed(2)} KB)`).join('<br>')}
+            `;
+
+            document.getElementById('convertBtn').disabled = false;
+        }
+
+        function parseXMLToObject(xmlString) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xmlString, 'text/xml');
+            
+            const errorNode = xmlDoc.querySelector('parsererror');
+            if (errorNode) {
+                throw new Error('Erro ao fazer parse do XML');
+            }
+
+            const records = [];
+            const tables = xmlDoc.querySelectorAll('Contabilis > *');
+
+            tables.forEach(table => {
+                const tableName = table.tagName;
+                const record = { tableName, fields: {} };
+
+                Array.from(table.children).forEach(field => {
+                    const fieldName = field.tagName;
+                    const fieldValue = field.textContent;
+                    record.fields[fieldName] = fieldValue;
+                });
+
+                records.push(record);
+            });
+
+            return records;
+        }
+
+        function formatValue(value, fieldName, formatDates) {
+            // Valor NULL
+            if (value === 'null' || value === '') {
+                return 'NULL';
+            }
+
+            // Datas
+            if (formatDates && (fieldName.startsWith('dt_') || value.match(/^\d{2}\/\d{2}\/\d{4}/))) {
+                if (value.includes('/')) {
+                    const parts = value.split(' ')[0].split('/');
+                    if (parts.length === 3) {
+                        const formatted = `${parts[2]}-${parts[1]}-${parts[0]}`;
+                        return `'${formatted}'`;
+                    }
+                }
+            }
+
+            // Números decimais
+            if (value.match(/^\d+\.\d+$/)) {
+                return value;
+            }
+
+            // Números inteiros
+            if (value.match(/^\d+$/)) {
+                return value;
+            }
+
+            // Strings - escapar aspas simples
+            const escapedValue = value.replace(/'/g, "''");
+            return `'${escapedValue}'`;
+        }
+
+        function generateInsertSQL(records, options) {
+            let sql = '';
+            const stats = { tables: {}, totalRecords: 0, totalFields: 0 };
+
+            records.forEach((record, index) => {
+                const tableName = options.schemaPrefix + record.tableName;
+                const fields = record.fields;
+                
+                // Atualizar estatísticas
+                if (!stats.tables[record.tableName]) {
+                    stats.tables[record.tableName] = 0;
+                }
+                stats.tables[record.tableName]++;
+                stats.totalRecords++;
+                stats.totalFields += Object.keys(fields).length;
+
+                // Comentário
+                if (options.addComments) {
+                    sql += `-- Registro ${index + 1}: ${record.tableName}\n`;
+                }
+
+                // Filtrar campos NULL se necessário
+                let fieldEntries = Object.entries(fields);
+                if (!options.includeNull) {
+                    fieldEntries = fieldEntries.filter(([_, value]) => value !== 'null' && value !== '');
+                }
+
+                const fieldNames = fieldEntries.map(([name, _]) => name).join(', ');
+                const fieldValues = fieldEntries.map(([name, value]) => 
+                    formatValue(value, name, options.formatDates)
+                ).join(', ');
+
+                sql += `INSERT INTO ${tableName} (${fieldNames})\n`;
+                sql += `VALUES (${fieldValues});\n\n`;
+            });
+
+            return { sql, stats };
+        }
+
+        async function convertToSQL() {
+            const messageSection = document.getElementById('messageSection');
+            messageSection.innerHTML = '';
+
+            try {
+                const options = {
+                    schemaPrefix: document.getElementById('schemaPrefix').value,
+                    includeNull: document.getElementById('includeNull').checked,
+                    formatDates: document.getElementById('formatDates').checked,
+                    addComments: document.getElementById('addComments').checked
+                };
+
+                let allRecords = [];
+                
+                // Ler todos os arquivos
+                for (const file of xmlFiles) {
+                    const content = await file.text();
+                    const records = parseXMLToObject(content);
+                    allRecords = allRecords.concat(records);
+                }
+
+                // Gerar SQL
+                const result = generateInsertSQL(allRecords, options);
+                generatedSQL = result.sql;
+
+                // Mostrar resultado
+                document.getElementById('outputBox').textContent = generatedSQL;
+                document.getElementById('outputSection').style.display = 'block';
+                document.getElementById('downloadBtn').disabled = false;
+
+                // Mostrar estatísticas
+                const statsSection = document.getElementById('statsSection');
+                statsSection.style.display = 'block';
+                statsSection.innerHTML = '<h3 style="margin-bottom: 15px;">📊 Estatísticas</h3>';
+                
+                const statsDiv = document.createElement('div');
+                statsDiv.className = 'stats';
+                
+                statsDiv.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-value">${result.stats.totalRecords}</div>
+                        <div class="stat-label">Registros</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${Object.keys(result.stats.tables).length}</div>
+                        <div class="stat-label">Tabelas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${result.stats.totalFields}</div>
+                        <div class="stat-label">Campos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${(generatedSQL.length / 1024).toFixed(2)} KB</div>
+                        <div class="stat-label">Tamanho SQL</div>
+                    </div>
+                `;
+                
+                statsSection.appendChild(statsDiv);
+
+                // Mostrar detalhes das tabelas
+                const tableDetails = document.createElement('div');
+                tableDetails.style.marginTop = '15px';
+                tableDetails.innerHTML = '<h4>Tabelas processadas:</h4>';
+                const tableList = document.createElement('ul');
+                tableList.style.marginLeft = '20px';
+                tableList.style.marginTop = '10px';
+                
+                Object.entries(result.stats.tables).forEach(([table, count]) => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<strong>${table}</strong>: ${count} registro(s)`;
+                    tableList.appendChild(li);
+                });
+                
+                tableDetails.appendChild(tableList);
+                statsSection.appendChild(tableDetails);
+
+                messageSection.innerHTML = '<div class="success">✅ Conversão realizada com sucesso!</div>';
+                
+            } catch (error) {
+                messageSection.innerHTML = `<div class="error">❌ Erro: ${error.message}</div>`;
+                console.error(error);
+            }
+        }
+
+        function downloadSQL() {
+            const blob = new Blob([generatedSQL], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `contabilis_${new Date().getTime()}.sql`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function clearAll() {
+            xmlFiles = [];
+            generatedSQL = '';
+            fileInput.value = '';
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('outputSection').style.display = 'none';
+            document.getElementById('statsSection').style.display = 'none';
+            document.getElementById('messageSection').innerHTML = '';
+            document.getElementById('convertBtn').disabled = true;
+            document.getElementById('downloadBtn').disabled = true;
+        }
+    </script>
+</body>
+</html>
